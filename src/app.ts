@@ -1,7 +1,7 @@
 import { analyze, STATE_LABEL } from './engine.js';
 import { clock, MAX_TRACE_BYTES, parseTrace } from './trace.js';
 import type { Trace } from './trace.js';
-import { scenario, scenarios } from './scenarios.js';
+import { exampleTrace, scenario, scenarios } from './scenarios.js';
 import { formatMs, markdown, toReport } from './report.js';
 import { health, impact, tickAt, tooltipLabel } from './chart.js';
 import { el, html, icon, set } from './ui.js';
@@ -168,14 +168,7 @@ function importDialog() {
 }
 
 function example() {
-  const t = scenario('checkout');
-  // A short, self-contained excerpt preserving a lookup failure and its recovery.
-  return JSON.stringify({
-    ...t, title: 'Sample import', startUtc: '2026-05-21T09:31:00Z', ticks: 6,
-    clients: [t.clients[0], t.clients[3]],
-    samples: t.samples.filter(s => ['LON-01', 'BER-01'].includes(s.client) && s.tick >= 31 && s.tick < 37)
-      .map(s => ({ ...s, tick: s.tick - 31 })),
-  }, null, 2);
+  return JSON.stringify(exampleTrace(), null, 2);
 }
 
 async function handleFile(file: File) {

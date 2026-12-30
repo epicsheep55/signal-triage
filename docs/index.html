@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-J2k3WRo78uWvHbKIWk+/vTweUjw0BlWOL/lnWyxTnPQ='; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-JkIWUOIgOMLece//pTo1gbcO9se6hi8x8KUNfFSSVH8='; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="description" content="Inspect synthetic service telemetry, isolate the first failing stage and verify recovery across clients.">
@@ -626,13 +626,7 @@ function importDialog() {
   </form>`);
 }
 function example() {
-    const t = (0, scenarios_js_1.scenario)('checkout');
-    return JSON.stringify({
-        ...t, title: 'Sample import', startUtc: '2026-05-21T09:31:00Z', ticks: 6,
-        clients: [t.clients[0], t.clients[3]],
-        samples: t.samples.filter(s => ['LON-01', 'BER-01'].includes(s.client) && s.tick >= 31 && s.tick < 37)
-            .map(s => ({ ...s, tick: s.tick - 31 })),
-    }, null, 2);
+    return JSON.stringify((0, scenarios_js_1.exampleTrace)(), null, 2);
 }
 async function handleFile(file) {
     const session = ++importSession;
@@ -1518,8 +1512,9 @@ function markdown(trace, window) {
   './scenarios.js': function (require, exports) {
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.siteColors = exports.scenarios = void 0;
+exports.scenarios = void 0;
 exports.scenario = scenario;
+exports.exampleTrace = exampleTrace;
 const trace_js_1 = require("./trace.js");
 exports.scenarios = [
     { id: 'checkout', title: 'Checkout interruptions', service: 'checkout-api', summary: 'A burst of failures across three clients in London.' },
@@ -1531,7 +1526,6 @@ exports.scenarios = [
     { id: 'gaps', title: 'Unconfirmed recovery', service: 'profile-api', summary: 'Missing client reports complicate the end of an incident.' },
     { id: 'baseline', title: 'Healthy reference window', service: 'checkout-api', summary: 'A baseline for comparing stage timings and response codes.' },
 ];
-exports.siteColors = ['#57dbd6', '#8fafff', '#c298ff', '#ffd381', '#e7acda', '#a7d88a'];
 function makeClients() {
     return ['London', 'Berlin', 'Lisbon'].flatMap(site => [1, 2, 3].map(n => ({
         id: `${site.slice(0, 3).toUpperCase()}-0${n}`,
@@ -1647,6 +1641,15 @@ function scenario(id) {
         title: item.title, service: item.service,
         startUtc: '2026-05-21T09:00:00Z',
         intervalSeconds: 60, ticks, clients, samples,
+    });
+}
+function exampleTrace() {
+    const t = scenario('checkout');
+    return (0, trace_js_1.validateTrace)({
+        ...t, title: 'Sample import', startUtc: '2026-05-21T09:31:00Z', ticks: 6,
+        clients: [t.clients[0], t.clients[3]],
+        samples: t.samples.filter(s => ['LON-01', 'BER-01'].includes(s.client) && s.tick >= 31 && s.tick < 37)
+            .map(s => ({ ...s, tick: s.tick - 31 })),
     });
 }
   },
@@ -1937,7 +1940,7 @@ exports.PAGE_SIZE = 12;
 function header(view) {
     const tabs = ['Overview', 'Evidence', 'Method'];
     return (0, ui_js_1.html) `<div class="wrap top-row">
-    <div class="brand"><img src="./mark.svg" width="34" height="34" alt="">Signal Triage</div>
+    <div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8cmVjdCB4PSIyIiB5PSIxNSIgd2lkdGg9IjUuNCIgaGVpZ2h0PSIxMSIgcng9IjIuNyIgZmlsbD0iIzQ5ZGZkNSIvPgogIDxyZWN0IHg9IjkuNyIgeT0iOC41IiB3aWR0aD0iNS40IiBoZWlnaHQ9IjI0IiByeD0iMi43IiBmaWxsPSIjNDlkZmQ1Ii8+CiAgPHJlY3QgeD0iMTcuNCIgeT0iMi41IiB3aWR0aD0iNS40IiBoZWlnaHQ9IjM1IiByeD0iMi43IiBmaWxsPSIjNDlkZmQ1Ii8+CiAgPHJlY3QgeD0iMjUuMSIgeT0iMTEuNSIgd2lkdGg9IjUuNCIgaGVpZ2h0PSIxOCIgcng9IjIuNyIgZmlsbD0iIzQ5ZGZkNSIvPgogIDxyZWN0IHg9IjMyLjgiIHk9IjE2LjUiIHdpZHRoPSI1LjIiIGhlaWdodD0iOCIgcng9IjIuNiIgZmlsbD0iIzQ5ZGZkNSIvPgo8L3N2Zz4K" width="34" height="34" alt="">Signal Triage</div>
     <nav aria-label="Workspace">
       ${tabs.map(t => (0, ui_js_1.html) `<button data-action="view" data-tab="${t}" aria-current="${t === view ? 'page' : 'false'}">${t}</button>`)}
     </nav>

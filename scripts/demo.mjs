@@ -24,11 +24,12 @@ const modules = names.map(name => {
   return `  './${name}.js': function (require, exports) {\n${outputText}  }`;
 }).join(',\n');
 
+const mark = 'data:image/svg+xml;base64,' + Buffer.from(read('mark.svg')).toString('base64');
 const script = `
 (() => {
   "use strict";
   const modules = {
-${modules}
+${modules.replaceAll('./mark.svg', mark)}
   };
   const cache = new Map();
   function load(key) {
@@ -46,7 +47,6 @@ ${modules}
 if (/<\/script/i.test(script)) throw new Error('Unsafe embedded closing tag.');
 const digest = createHash('sha256').update(script).digest('base64');
 const csp = `default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-${digest}'; base-uri 'none'; form-action 'none'`;
-const mark = 'data:image/svg+xml;base64,' + Buffer.from(read('mark.svg')).toString('base64');
 const output = read('index.html')
   .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="${csp}">`)
   .replaceAll('./mark.svg', mark)

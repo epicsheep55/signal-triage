@@ -13,8 +13,6 @@ export const scenarios = [
 ] as const;
 export type ScenarioId = (typeof scenarios)[number]['id'];
 
-export const siteColors = ['#57dbd6', '#8fafff', '#c298ff', '#ffd381', '#e7acda', '#a7d88a'];
-
 function makeClients(): Client[] {
   return ['London', 'Berlin', 'Lisbon'].flatMap(site => [1, 2, 3].map(n => ({
     id: `${site.slice(0, 3).toUpperCase()}-0${n}`,
@@ -122,5 +120,16 @@ export function scenario(id: ScenarioId): Trace {
     title: item.title, service: item.service,
     startUtc: '2026-05-21T09:00:00Z',
     intervalSeconds: 60, ticks, clients, samples,
+  });
+}
+
+/** A small excerpt for editing the wire format by hand. */
+export function exampleTrace(): Trace {
+  const t = scenario('checkout');
+  return validateTrace({
+    ...t, title: 'Sample import', startUtc: '2026-05-21T09:31:00Z', ticks: 6,
+    clients: [t.clients[0], t.clients[3]],
+    samples: t.samples.filter(s => ['LON-01', 'BER-01'].includes(s.client) && s.tick >= 31 && s.tick < 37)
+      .map(s => ({ ...s, tick: s.tick - 31 })),
   });
 }

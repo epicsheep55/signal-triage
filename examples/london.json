@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "title": "Sample import",
+  "service": "checkout-api",
+  "startUtc": "2026-05-21T09:31:00Z",
+  "intervalSeconds": 60,
+  "ticks": 6,
+  "clients": [
+    {
+      "id": "LON-01",
+      "site": "London",
+      "link": "wired"
+    },
+    {
+      "id": "BER-01",
+      "site": "Berlin",
+      "link": "wired"
+    }
+  ],
+  "samples": [
+    {
+      "tick": 0,
+      "client": "BER-01",
+      "dhcp": "bound",
+      "dns": {
+        "status": "ok",
+        "ms": 13
+      },
+      "tcp": {
+        "status": "ok",
+        "ms": 34
+      },
+      "http": {
+        "status": 200,
+        "ms": 92
+      },
+      "rssiDbm": null,
+      "lossPct": 1,
+      "poolPct": 70
+    },
+    {
+      "tick": 0,
+      "client": "LON-01",
+      "dhcp": "bound",
+      "dns": {
+        "status": "timeout",
+        "ms": 610
+      },
+      "tcp": null,
+      "http": null,
+      "rssiDbm": null,
+      "lossPct": 2,
+      "poolPct": 62
+    },
+    {
+      "tick": 1,
+      "client": "BER-01",
+      "dhcp": "bound",
+      "dns": {
+        "status": "ok",
+        "ms": 16
+      },
+      "tcp": {
+        "status": "ok",
+        "ms": 21
+      },
+      "http": {
+        "status": 200,
+        "ms": 96
+      },
+      "rssiDbm": null,
+      "lossPct": 1,
+      "poolPct": 70
+    },
+    {
+      "tick": 1,
+      "client": "LON-01",
+      "dhcp": "bound",
+      "dns": {
+        "status": "timeout",
+        "ms": 480
+      },
+      "tcp": null,
+      "http": null,
+      "rssiDbm": null,
+      "lossPct": 0,
+      "poolPct": 62
+    },
+    {
+      "tick": 2,
+      "client": "BER-01",
+      "dhcp": "bound",
+      "dns": {
+        "status": "ok",
+        "ms": 16
+      },
+      "tcp": {
+        "status": "ok",
+        "ms": 31
+      },
+      "http": {
+        "status": 200,
+        "ms": 127
+      },
+      "rssiDbm": null,
+      "lossPct": 0,
+      "poolPct": 70
+    },
+    {
+      "tick": 2,
+      "client": "LON-01",
+      "dhcp": "bound",
+      "dns": {
+        "status": "ok",
+        "ms": 14
+      },
+      "tcp": {
+        "status": "ok",
+        "ms": 27
+      },
+      "http": {
+        "status": 200,
+        "ms": 78
+      },
+      "rssiDbm": null,
+      "lossPct": 2,
+      "poolPct": 62
+    },
+    {
+      "tick": 3,
+      "client": "BER-01",
+      "dhcp": "bound",
+      "dns": {
+        "status": "ok",
+        "ms": 12
+      },
+      "tcp": {
+        "status": "ok",
+        "ms": 25
+      },
+      "http": {
+        "status": 200,
+        "ms": 146
+      },
+      "rssiDbm": null,
+      "lossPct": 2,
+      "poolPct": 70
+    },
+    {
+      "tick": 3,
+      "client": "LON-01",
+      "dhcp": "bound",
+      "dns": {
+        "status": "ok",
+        "ms": 137
+      },
+      "tcp": {
+        "status": "ok",
+        "ms": 20
+      },
+      "http": {
+        "status": 200,
+        "ms": 88
+      },
+      "rssiDbm": null,
+      "lossPct": 1,
+      "poolPct": 62
+    },
+    {
+      "tick": 4,
+      "client": "BER-01",
+      "dhcp": "bound",
+      "dns": {
+        "status": "ok",
+        "ms": 9
+      },
+      "tcp": {
+        "status": "ok",
+        "ms": 20
+      },
+      "http": {
+        "status": 200,
+        "ms": 143
+      },
+      "rssiDbm": null,
+      "lossPct": 1,
+      "poolPct": 70
+    },
+    {
+      "tick": 4,
+      "client": "LON-01",
+      "dhcp": "bound",
+      "dns": {
+        "status": "ok",
+        "ms": 139
+      },
+      "tcp": {
+        "status": "ok",
+        "ms": 19
+      },
+      "http": {
+        "status": 200,
+        "ms": 153
+      },
+      "rssiDbm": null,
+      "lossPct": 1,
+      "poolPct": 62
+    },
+    {
+      "tick": 5,
+      "client": "BER-01",
+      "dhcp": "bound",
+      "dns": {
+        "status": "ok",
+        "ms": 14
+      },
+      "tcp": {
+        "status": "ok",
+        "ms": 34
+      },
+      "http": {
+        "status": 200,
+        "ms": 219
+      },
+      "rssiDbm": null,
+      "lossPct": 2,
+      "poolPct": 70
+    },
+    {
+      "tick": 5,
+      "client": "LON-01",
+      "dhcp": "bound",
+      "dns": {
+        "status": "ok",
+        "ms": 11
+      },
+      "tcp": {
+        "status": "ok",
+        "ms": 26
+      },
+      "http": {
+        "status": 200,
+        "ms": 163
+      },
+      "rssiDbm": null,
+      "lossPct": 2,
+      "poolPct": 62
+    }
+  ]
+}
