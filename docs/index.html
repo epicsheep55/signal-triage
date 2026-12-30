@@ -53,7 +53,7 @@ strong,b { font-weight: 620 }
 svg.ico, img { flex: 0 0 auto; vertical-align: middle }
 h2 svg { color: var(--cyan) }
 [hidden] { display: none !important }
-.sr-only, .skip-link:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.sr-only, .skip-link:not(:focus) { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 .skip-link:focus { position: fixed; z-index: 10; top: 6px; left: 5px; padding: 12px; color: var(--text); background: var(--panel) }
 .wrap { width: min(1480px, 93.4%); margin-inline: auto }
 .muted { font-size: 13px; color: var(--muted) }
@@ -255,7 +255,7 @@ pre { padding: 15px; border-radius: 9px }
 label { color: var(--soft); font-size: 13px; font-weight: 550 }
 .file-input { display: block; margin: 19px 0 }
 .error { color: var(--amber); font-size: 13px; margin-block: 8px; overflow-wrap: anywhere }
-.table-scroll { overflow-x: auto; max-width: 100%; scrollbar-color: #475f75 #102030 }
+.table-scroll { position: relative; overflow-x: auto; max-width: 100%; scrollbar-color: #475f75 #102030 }
 table { border-collapse: collapse; text-align: left; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px }
 th,td { padding: 11px 13px; border-bottom: 1px solid var(--edge); white-space: nowrap }
 th { background: #172536; color: #aabdd3; font-size: 12px; font-weight: 550 }
