@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Inspect synthetic service telemetry, isolate the first failing stage and verify recovery across clients.">
+  <title>Signal Triage · Network incident workbench</title>
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./dist/app.js"></script>
+</head>
+<body>
+  <a href="#workspace" class="skip-link">Skip to investigation</a>
+  <header id="header"></header>
+  <main class="wrap" id="workspace" tabindex="-1">
+    <div id="headline"></div>
+    <div id="content"></div>
+    <noscript>Enable JavaScript to inspect the local example traces.</noscript>
+  </main>
+  <footer class="wrap"><span>Signal Triage · Offline workbench</span><span>All times in UTC</span></footer>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="dialog-header">
+      <h2 id="panel-title" tabindex="-1"></h2>
+      <button type="button" data-action="close" class="icon-btn" aria-label="Close dialog" id="close"></button>
+    </div>
+    <div id="panel-body"></div>
+  </dialog>
+  <div id="announcement" class="sr-only" role="status"></div>
+</body>
+</html>
