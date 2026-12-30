@@ -18,6 +18,10 @@ export interface Filters {
   page: number;
 }
 
+export function defaultFilters(a: Analysis): Filters {
+  return { client: '', site: '', layer: '', result: a.failures ? 'failed' : '', page: 0 };
+}
+
 export function header(view: View) {
   const tabs: View[] = ['Overview', 'Evidence', 'Method'];
   return html`<div class="wrap top-row">
@@ -63,7 +67,7 @@ export function headline(trace: Trace, a: Analysis, source: string) {
         })}
         <button data-action="range" data-size="${trace.ticks}" aria-pressed="${String(full)}">Full</button>
       </div>
-      <button class="btn time-range" data-action="window" aria-haspopup="dialog">${icon('clock', 16)}${clock(trace, start)} – ${inputLabel(trace, end)} UTC ${icon('down', 15)}</button>
+      <button class="btn time-range" data-action="window" aria-haspopup="dialog">${icon('clock', 16)}${clock(trace, start)} – ${inputLabel(trace, end, start)} UTC ${icon('down', 15)}</button>
       <span class="date-note">${date} · ${amount(trace.intervalSeconds, 'second')} per interval</span>
     </div>
   </div>`;
@@ -277,10 +281,15 @@ function observationTable(trace: Trace, entries: EvidenceEntry[], full: boolean)
 }
 
 export function evidence(trace: Trace, a: Analysis, filters: Filters) {
+  const optionLabel = (name: string, value: string) => {
+    if (name === 'layer') return value.toUpperCase();
+    if (name === 'result') return value.charAt(0).toUpperCase() + value.slice(1);
+    return value;
+  };
   const select = (name: string, selected: string, title: string, options: string[]) => html`
     <label>${title}<select id="filter-${name}" data-filter="${name}">
       <option value="">Any ${title.toLowerCase()}</option>
-      ${options.map(value => html`<option value="${value}" ${value === selected && 'selected'}>${name === 'layer' ? value.toUpperCase() : value.charAt(0).toUpperCase() + value.slice(1)}</option>`)}
+      ${options.map(value => html`<option value="${value}" ${value === selected && 'selected'}>${optionLabel(name, value)}</option>`)}
     </select></label>`;
   const entries = filterEntries(trace, a, filters);
   const offset = filters.page * PAGE_SIZE;

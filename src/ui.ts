@@ -1,4 +1,4 @@
-import { clock } from './trace.js';
+import { clock, timeAt } from './trace.js';
 import type { Trace } from './trace.js';
 import { failureLabel, STATE_LABEL } from './engine.js';
 import type { Observation, State } from './engine.js';
@@ -87,6 +87,7 @@ export function passCell(row: Observation | undefined) {
   return html`<span class="result ${row.kind ? 'failed-text' : 'healthy-text'}">${icon(row.kind ? 'alert' : 'ok', 15)}${failureLabel(row)}</span>`;
 }
 
-export function inputLabel(trace: Trace, tick: number) {
-  return clock(trace, tick) + (tick > 0 && clock(trace, tick) < clock(trace, 0) ? ' +1d' : '');
+export function inputLabel(trace: Trace, tick: number, relativeTo = 0) {
+  const nextDay = timeAt(trace, tick).slice(0, 10) !== timeAt(trace, relativeTo).slice(0, 10);
+  return clock(trace, tick) + (nextDay ? ' +1d' : '');
 }

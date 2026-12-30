@@ -3,9 +3,16 @@ import type { Analysis, Finding, Window } from './engine.js';
 import { clock, timeAt } from './trace.js';
 import type { Trace } from './trace.js';
 
-export function formatRate(value: number | null): string {
-  if (value === null) return '—';
-  return (value === 100 || value === 0 ? String(value) : value.toFixed(1)) + '%';
+/** Round the raw counts once. Reserve 0% and 100% for exact outcomes. */
+export function formatRate(observed: number, failures: number): string {
+  if (observed === 0) return '—';
+  const passed = observed - failures;
+  if (passed === 0) return '0%';
+  if (failures === 0) return '100%';
+  if (passed * 1000 < observed) return '<0.1%';
+  if (failures * 1000 < observed) return '>99.9%';
+  const tenths = Math.round(passed * 1000 / observed);
+  return `${Math.floor(tenths / 10)}.${tenths % 10}%`;
 }
 
 export function formatMs(value: number | null): string {
@@ -72,7 +79,7 @@ export function markdown(trace: Trace, window?: Window): string {
     `Window from ${r.window.startUtc} up to but excluding ${r.window.endExclusiveUtc}. One interval every ${trace.intervalSeconds} seconds.`, '',
     '## Impact', '',
     `- ${r.failures} failed out of ${r.observed} observed checks (${r.expected - r.observed} missing).`,
-    `- Successful checks · ${formatRate(r.successRatePct)}`,
+    `- Successful checks · ${formatRate(r.observed, r.failures)}`,
     `- P95 elapsed across timed journeys · ${formatMs(r.p95ElapsedMs)}`,
     `- Affected clients · ${r.affectedClients.join(', ') || 'None observed'}`,
     `- Affected sites · ${r.affectedSites.join(', ') || 'None observed'}`,

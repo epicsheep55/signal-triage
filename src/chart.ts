@@ -91,7 +91,7 @@ export function health(trace: Trace, a: Analysis) {
       <button class="icon-btn small" data-action="definitions" aria-label="How metrics are calculated" title="How metrics are calculated">${icon('info', 17)}</button>
     </div>
     <div class="metrics">
-      <div><span>Success rate</span><strong>${formatRate(a.successRate)}</strong></div>
+      <div><span>Success rate</span><strong>${formatRate(a.rows.length, a.failures)}</strong></div>
       <div><span>P95 elapsed</span><strong>${a.p95Ms === null ? '—' : a.p95Ms.toLocaleString('en-US')}${a.p95Ms !== null && html`<small>ms</small>`}</strong></div>
       <div><span>Failed checks</span><strong class="${a.failures ? 'failed-text' : ''}">${a.failures}<small>/ ${a.rows.length}</small></strong></div>
       <div><span>Affected clients</span><strong>${a.affected.length}<small>/ ${trace.clients.length}</small></strong></div>

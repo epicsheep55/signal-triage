@@ -7,10 +7,10 @@ import { health, impact, tickAt, tooltipLabel } from './chart.js';
 import { el, html, icon, set } from './ui.js';
 import type { Markup } from './ui.js';
 import {
-  assessment, chooseCase, definitions, evidence, header, headline, intervalTable,
+  assessment, chooseCase, defaultFilters, definitions, evidence, header, headline, intervalTable,
   method, reasoning, sampleDetail, timeline, windowForm,
 } from './workbench.js';
-import type { Filters, View } from './workbench.js';
+import type { View } from './workbench.js';
 
 const panel = el<HTMLDialogElement>('panel');
 let currentCase = 'checkout';
@@ -22,10 +22,7 @@ let selectedPattern = 0;
 let exportType = 'md';
 let importSession = 0;
 
-function defaultFilters(): Filters {
-  return { client: '', site: '', layer: '', result: 'failed', page: 0 };
-}
-let filters = defaultFilters();
+let filters = defaultFilters(analysis);
 
 function draw() {
   set('header', header(view));
@@ -68,7 +65,7 @@ function setWindow(from: number, to: number) {
   analysis = analyze(trace, { from, to });
   selectedPattern = 0;
   expanded = new Set(analysis.affectedSites);
-  filters = defaultFilters();
+  filters = defaultFilters(analysis);
   if (panel.open) panel.close();
   if (view === 'Method') view = 'Overview';
   draw();
@@ -264,7 +261,7 @@ function dispatch(button: HTMLButtonElement) {
       const layer = data.layer as keyof typeof analysis.path;
       const failed = analysis.path[layer].failed;
       if (failed) {
-        filters = { ...defaultFilters(), layer };
+        filters = { ...defaultFilters(analysis), layer };
         changeView('Evidence');
       } else modal('Stage accounting', html`<div class="copy">
         <p>${layer.toUpperCase()} had no observed failures in this window. A skipped check never counts as a pass.</p>
@@ -284,7 +281,7 @@ function dispatch(button: HTMLButtonElement) {
     case 'prev-page':
     case 'next-page':
     case 'reset-filters': {
-      if (data.action === 'reset-filters') filters = { ...defaultFilters(), result: '' };
+      if (data.action === 'reset-filters') filters = { ...defaultFilters(analysis), result: '' };
       else filters.page += data.action === 'next-page' ? 1 : -1;
       drawWorkspace();
       const b = document.querySelector<HTMLButtonElement>(`[data-action="${data.action}"]`);

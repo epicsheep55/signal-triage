@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-JkIWUOIgOMLece//pTo1gbcO9se6hi8x8KUNfFSSVH8='; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-AxY+p7ZEpx77HNKNrCSnM0YaNJBMv6uxe/L1D5u8gGU='; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="description" content="Inspect synthetic service telemetry, isolate the first failing stage and verify recovery across clients.">
@@ -484,10 +484,7 @@ let expanded = new Set(analysis.affectedSites);
 let selectedPattern = 0;
 let exportType = 'md';
 let importSession = 0;
-function defaultFilters() {
-    return { client: '', site: '', layer: '', result: 'failed', page: 0 };
-}
-let filters = defaultFilters();
+let filters = (0, workbench_js_1.defaultFilters)(analysis);
 function draw() {
     (0, ui_js_1.set)('header', (0, workbench_js_1.header)(view));
     const n = scenarios_js_1.scenarios.findIndex(entry => entry.id === currentCase);
@@ -528,7 +525,7 @@ function setWindow(from, to) {
     analysis = (0, engine_js_1.analyze)(trace, { from, to });
     selectedPattern = 0;
     expanded = new Set(analysis.affectedSites);
-    filters = defaultFilters();
+    filters = (0, workbench_js_1.defaultFilters)(analysis);
     if (panel.open)
         panel.close();
     if (view === 'Method')
@@ -746,7 +743,7 @@ function dispatch(button) {
             const layer = data.layer;
             const failed = analysis.path[layer].failed;
             if (failed) {
-                filters = { ...defaultFilters(), layer };
+                filters = { ...(0, workbench_js_1.defaultFilters)(analysis), layer };
                 changeView('Evidence');
             }
             else
@@ -775,7 +772,7 @@ function dispatch(button) {
         case 'next-page':
         case 'reset-filters': {
             if (data.action === 'reset-filters')
-                filters = { ...defaultFilters(), result: '' };
+                filters = { ...(0, workbench_js_1.defaultFilters)(analysis), result: '' };
             else
                 filters.page += data.action === 'next-page' ? 1 : -1;
             drawWorkspace();
@@ -1038,7 +1035,7 @@ function health(trace, a) {
       <button class="icon-btn small" data-action="definitions" aria-label="How metrics are calculated" title="How metrics are calculated">${(0, ui_js_1.icon)('info', 17)}</button>
     </div>
     <div class="metrics">
-      <div><span>Success rate</span><strong>${(0, report_js_1.formatRate)(a.successRate)}</strong></div>
+      <div><span>Success rate</span><strong>${(0, report_js_1.formatRate)(a.rows.length, a.failures)}</strong></div>
       <div><span>P95 elapsed</span><strong>${a.p95Ms === null ? '—' : a.p95Ms.toLocaleString('en-US')}${a.p95Ms !== null && (0, ui_js_1.html) `<small>ms</small>`}</strong></div>
       <div><span>Failed checks</span><strong class="${a.failures ? 'failed-text' : ''}">${a.failures}<small>/ ${a.rows.length}</small></strong></div>
       <div><span>Affected clients</span><strong>${a.affected.length}<small>/ ${trace.clients.length}</small></strong></div>
@@ -1427,10 +1424,20 @@ exports.toReport = toReport;
 exports.markdown = markdown;
 const engine_js_1 = require("./engine.js");
 const trace_js_1 = require("./trace.js");
-function formatRate(value) {
-    if (value === null)
+function formatRate(observed, failures) {
+    if (observed === 0)
         return '—';
-    return (value === 100 || value === 0 ? String(value) : value.toFixed(1)) + '%';
+    const passed = observed - failures;
+    if (passed === 0)
+        return '0%';
+    if (failures === 0)
+        return '100%';
+    if (passed * 1000 < observed)
+        return '<0.1%';
+    if (failures * 1000 < observed)
+        return '>99.9%';
+    const tenths = Math.round(passed * 1000 / observed);
+    return `${Math.floor(tenths / 10)}.${tenths % 10}%`;
 }
 function formatMs(value) {
     return value === null ? '—' : value.toLocaleString('en-US') + ' ms';
@@ -1490,7 +1497,7 @@ function markdown(trace, window) {
         `Window from ${r.window.startUtc} up to but excluding ${r.window.endExclusiveUtc}. One interval every ${trace.intervalSeconds} seconds.`, '',
         '## Impact', '',
         `- ${r.failures} failed out of ${r.observed} observed checks (${r.expected - r.observed} missing).`,
-        `- Successful checks · ${formatRate(r.successRatePct)}`,
+        `- Successful checks · ${formatRate(r.observed, r.failures)}`,
         `- P95 elapsed across timed journeys · ${formatMs(r.p95ElapsedMs)}`,
         `- Affected clients · ${r.affectedClients.join(', ') || 'None observed'}`,
         `- Affected sites · ${r.affectedSites.join(', ') || 'None observed'}`,
@@ -1908,14 +1915,16 @@ function passCell(row) {
         return html `<span class="unknown-text">Missing</span>`;
     return html `<span class="result ${row.kind ? 'failed-text' : 'healthy-text'}">${icon(row.kind ? 'alert' : 'ok', 15)}${(0, engine_js_1.failureLabel)(row)}</span>`;
 }
-function inputLabel(trace, tick) {
-    return (0, trace_js_1.clock)(trace, tick) + (tick > 0 && (0, trace_js_1.clock)(trace, tick) < (0, trace_js_1.clock)(trace, 0) ? ' +1d' : '');
+function inputLabel(trace, tick, relativeTo = 0) {
+    const nextDay = (0, trace_js_1.timeAt)(trace, tick).slice(0, 10) !== (0, trace_js_1.timeAt)(trace, relativeTo).slice(0, 10);
+    return (0, trace_js_1.clock)(trace, tick) + (nextDay ? ' +1d' : '');
 }
   },
   './workbench.js': function (require, exports) {
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PAGE_SIZE = void 0;
+exports.defaultFilters = defaultFilters;
 exports.header = header;
 exports.headline = headline;
 exports.pathView = pathView;
@@ -1937,6 +1946,9 @@ const ui_js_1 = require("./ui.js");
 const chart_js_1 = require("./chart.js");
 const scenarios_js_1 = require("./scenarios.js");
 exports.PAGE_SIZE = 12;
+function defaultFilters(a) {
+    return { client: '', site: '', layer: '', result: a.failures ? 'failed' : '', page: 0 };
+}
 function header(view) {
     const tabs = ['Overview', 'Evidence', 'Method'];
     return (0, ui_js_1.html) `<div class="wrap top-row">
@@ -1981,7 +1993,7 @@ function headline(trace, a, source) {
     })}
         <button data-action="range" data-size="${trace.ticks}" aria-pressed="${String(full)}">Full</button>
       </div>
-      <button class="btn time-range" data-action="window" aria-haspopup="dialog">${(0, ui_js_1.icon)('clock', 16)}${(0, trace_js_1.clock)(trace, start)} – ${(0, ui_js_1.inputLabel)(trace, end)} UTC ${(0, ui_js_1.icon)('down', 15)}</button>
+      <button class="btn time-range" data-action="window" aria-haspopup="dialog">${(0, ui_js_1.icon)('clock', 16)}${(0, trace_js_1.clock)(trace, start)} – ${(0, ui_js_1.inputLabel)(trace, end, start)} UTC ${(0, ui_js_1.icon)('down', 15)}</button>
       <span class="date-note">${date} · ${(0, report_js_1.amount)(trace.intervalSeconds, 'second')} per interval</span>
     </div>
   </div>`;
@@ -2188,10 +2200,17 @@ function observationTable(trace, entries, full) {
   </div>`;
 }
 function evidence(trace, a, filters) {
+    const optionLabel = (name, value) => {
+        if (name === 'layer')
+            return value.toUpperCase();
+        if (name === 'result')
+            return value.charAt(0).toUpperCase() + value.slice(1);
+        return value;
+    };
     const select = (name, selected, title, options) => (0, ui_js_1.html) `
     <label>${title}<select id="filter-${name}" data-filter="${name}">
       <option value="">Any ${title.toLowerCase()}</option>
-      ${options.map(value => (0, ui_js_1.html) `<option value="${value}" ${value === selected && 'selected'}>${name === 'layer' ? value.toUpperCase() : value.charAt(0).toUpperCase() + value.slice(1)}</option>`)}
+      ${options.map(value => (0, ui_js_1.html) `<option value="${value}" ${value === selected && 'selected'}>${optionLabel(name, value)}</option>`)}
     </select></label>`;
     const entries = filterEntries(trace, a, filters);
     const offset = filters.page * exports.PAGE_SIZE;

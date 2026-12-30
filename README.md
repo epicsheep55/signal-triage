@@ -2,13 +2,17 @@
 
 An offline workbench for diagnosing service interruptions from synthetic network observations. Open a case, compare clients at the same instant, inspect the first failing stage and decide whether recovery is supported by the evidence.
 
+[**Open the interactive demo ↗**](https://epicsheep55.github.io/signal-triage/) · [Sample traces](examples) · [Source](src)
+
+![Signal Triage displays the London DNS failure cluster, aligned client observations and incident assessment](docs/preview.png)
+
 **Try it locally in one step.** Download [the standalone viewer](docs/index.html) and open the saved file in a modern browser. Everything needed to explore the eight demo cases is inside that file.
 
 ## Investigate an incident in 90 seconds
 
 A checkout team reports intermittent failures. Did the service go down for everyone?
 
-1. Open **Checkout interruptions**. The chart shows 28 failed journeys out of 540 checks. Expand **London** to compare its three clients with Berlin and Lisbon.
+1. Open **Checkout interruptions**. The chart shows 28 failed journeys out of 540 checks. **London** starts expanded so you can compare its three clients with Berlin and Lisbon.
 2. Select **DNS** in the assessment. Each of the 28 failures stopped at name resolution. No TCP or HTTP result exists for those attempts.
 3. Open **View evidence and limits** in Overview. The other sites passed all 72 simultaneous comparison checks. A local resolver or path issue is worth investigating. The trace cannot establish which component broke.
 4. Choose a custom UTC window from **09:00 to 09:33**. The last observed interval still has failures. Extend it to **09:35** and recovery remains unconfirmed. At **09:36**, the sample at 09:35 completes three consecutive clean intervals for every affected client.

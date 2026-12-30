@@ -11,7 +11,7 @@ import { formatMs, formatRate, markdown, toReport } from '../dist/report.js';
 import { health, impact, peakIndex, tickAt } from '../dist/chart.js';
 import { html } from '../dist/ui.js';
 import {
-  assessment, evidence, filterEntries, headline, intervalTable, reasoning,
+  assessment, defaultFilters, evidence, filterEntries, headline, intervalTable, reasoning,
   sampleDetail, timeline, windowForm,
 } from '../dist/workbench.js';
 
@@ -20,6 +20,44 @@ const a = analyze(trace);
 const reset = { client: '', site: '', result: '', layer: '', page: 0 };
 
 describe('interval and client drill-down', () => {
+  it('preserves case-sensitive site and client identifiers in filter labels', () => {
+    const t = parseTrace(JSON.stringify({
+      ...trace, ticks: 3,
+      clients: [{ id: 'dc-1', site: 'lab', link: 'wired' }, { id: 'Dc-1', site: 'Lab', link: 'wired' }],
+      samples: [],
+    }));
+    const result = analyze(t);
+    const ui = evidence(t, result, defaultFilters(result)).value;
+    for (const label of ['dc-1', 'Dc-1', 'lab', 'Lab']) {
+      assert.match(ui, new RegExp(`<option value="${label}"[^>]*>${label}</option>`));
+    }
+    assert.match(ui, />Failed<\/option>/);
+    assert.match(ui, />DNS<\/option>/);
+    assert.equal(filterEntries(t, result, { ...reset, site: 'lab', client: 'Dc-1' }).length, 0);
+  });
+  it('uses the selected date in the headline and the original date in the window picker', () => {
+    const t = { ...trace, startUtc: '2026-12-31T23:59:50Z', intervalSeconds: 5 };
+    const overnight = analyze(t, { from: 0, to: 6 });
+    const after = analyze(t, { from: 2, to: 6 });
+    assert.match(headline(t, overnight, 'test').value, /23:59:50 – 00:00:20 \+1d UTC/);
+    const title = headline(t, after, 'test').value;
+    assert.match(title, /1 Jan 2027/);
+    assert.match(title, /00:00:00 – 00:00:20 UTC/);
+    assert.doesNotMatch(title, /\+1d/);
+    const picker = windowForm(t, after).value;
+    assert.match(picker, /value="2" selected>00:00:00 \+1d/);
+    assert.match(picker, /value="6" selected>00:00:20 \+1d/);
+  });
+  it('shows all available checks when a selected window has no failures', () => {
+    const t = scenario('baseline');
+    const result = analyze(t);
+    const ui = evidence(t, result, defaultFilters(result)).value;
+    assert.match(ui, /1–12 of 540 expected checks/);
+    assert.doesNotMatch(ui, /No checks match/);
+    const clear = analyze(trace, { from: 35, to: 42 });
+    assert.equal(filterEntries(trace, clear, defaultFilters(clear)).length, 63);
+    assert.equal(filterEntries(trace, a, defaultFilters(a)).length, a.failures);
+  });
   it('maps the entire chart to valid buckets, including edges and a one-interval window', () => {
     assert.equal(tickAt(-0.2, 60), 0);
     assert.equal(tickAt(0, 60), 0);
@@ -84,9 +122,40 @@ describe('handoff contract and CLI', () => {
     assert.equal(report.path.http.attempted, 80);
     assert.match(markdown(trace), /\| TCP \| 512 \| 0 \| 28 \|/);
     assert.match(markdown(trace), /09:35 UTC/);
-    assert.equal(formatRate(null), '—');
+    assert.equal(formatRate(0, 0), '—');
     assert.equal(formatMs(null), '—');
-    assert.equal(formatRate(100), '100%');
+    assert.equal(formatRate(100, 0), '100%');
+    assert.equal(formatRate(100, 100), '0%');
+    assert.equal(formatRate(1000, 1), '99.9%');
+    assert.equal(formatRate(1000, 999), '0.1%');
+  });
+  it('preserves a single contrary outcome in a maximum-size trace', () => {
+    const clients = Array.from({ length: 18 }, (_, i) => ({ id: 'C-' + i, link: 'wired', site: 'Lab' }));
+    const samples = Array.from({ length: 2160 }, (_, i) => ({
+      ...trace.samples[0], client: clients[i % 18].id, tick: Math.floor(i / 18), rssiDbm: null,
+    }));
+    for (const [passes, label, escaped, jsonRate] of [
+      [2159, '>99.9%', '&gt;99.9%', 99.954], [1, '<0.1%', '&lt;0.1%', 0.046],
+    ]) {
+      const input = parseTrace(JSON.stringify({
+        ...trace, ticks: 120, clients, samples: samples.map((s, i) => ({
+          ...s, http: { status: i < passes ? 200 : 503, ms: 85 },
+        })),
+      }));
+      assert.equal(toReport(input).successRatePct, jsonRate);
+      assert.ok(markdown(input).includes('Successful checks · ' + label));
+      assert.ok(health(input, analyze(input)).value.includes('<strong>' + escaped + '</strong>'));
+    }
+  });
+  it('formats the report directly from counts when intermediate rounding would change a digit', () => {
+    const input = {
+      ...trace, samples: trace.samples.slice(0, 107).map((s, i) => ({
+        ...s, http: { status: i < 13 ? 200 : 503, ms: 85 },
+      })),
+    };
+    assert.equal(toReport(input).successRatePct, 12.15);
+    assert.match(markdown(input), /Successful checks · 12\.1%/);
+    assert.match(health(input, analyze(input)).value, /<strong>12\.1%<\/strong>/);
   });
   it('exports replayable JSON and parses a saved input', () => {
     const full = cli('--case', 'mixed', '--format', 'trace');
